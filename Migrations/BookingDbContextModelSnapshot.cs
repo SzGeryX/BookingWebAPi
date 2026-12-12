@@ -69,129 +69,153 @@ namespace BookingWebAPi.Migrations
                         new
                         {
                             Id = 1,
-                            CheckInDate = new DateTime(2024, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CheckOutDate = new DateTime(2024, 6, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2024, 5, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckInDate = new DateTime(2026, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2026, 6, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 5, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             GuestId = 1,
                             NumberOfGuests = 1,
                             RoomId = 1,
-                            Status = "megerősített",
+                            Status = "kijelentkezett",
                             TotalPrice = 40000.0
                         },
                         new
                         {
                             Id = 2,
-                            CheckInDate = new DateTime(2024, 6, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CheckOutDate = new DateTime(2024, 6, 6, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2024, 5, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckInDate = new DateTime(2026, 7, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2026, 7, 6, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 6, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             GuestId = 2,
                             NumberOfGuests = 2,
                             RoomId = 2,
                             Status = "kijelentkezett",
-                            TotalPrice = 40000.0
+                            TotalPrice = 60000.0
                         },
                         new
                         {
                             Id = 3,
-                            CheckInDate = new DateTime(2024, 6, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CheckOutDate = new DateTime(2024, 6, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2024, 5, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckInDate = new DateTime(2026, 8, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2026, 8, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 7, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             GuestId = 3,
-                            NumberOfGuests = 1,
+                            NumberOfGuests = 3,
                             RoomId = 3,
+                            Status = "kijelentkezett",
+                            TotalPrice = 60000.0
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CheckInDate = new DateTime(2026, 9, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2026, 9, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 8, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 1,
+                            NumberOfGuests = 2,
+                            RoomId = 4,
                             Status = "kijelentkezett",
                             TotalPrice = 30000.0
                         },
                         new
                         {
-                            Id = 4,
-                            CheckInDate = new DateTime(2024, 6, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CheckOutDate = new DateTime(2024, 6, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2024, 5, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            GuestId = 4,
-                            NumberOfGuests = 2,
-                            RoomId = 4,
-                            Status = "lemondott",
-                            TotalPrice = 20000.0
-                        },
-                        new
-                        {
                             Id = 5,
-                            CheckInDate = new DateTime(2024, 6, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CheckOutDate = new DateTime(2024, 6, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2024, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            GuestId = 5,
-                            NumberOfGuests = 3,
-                            RoomId = 5,
-                            Status = "bejelentkezett",
-                            TotalPrice = 50000.0
+                            CheckInDate = new DateTime(2026, 10, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2026, 10, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 10, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 1,
+                            NumberOfGuests = 1,
+                            RoomId = 7,
+                            Status = "kijelentkezett",
+                            TotalPrice = 75000.0
                         },
                         new
                         {
                             Id = 6,
-                            CheckInDate = new DateTime(2024, 6, 19, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CheckOutDate = new DateTime(2024, 6, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2024, 6, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            GuestId = 6,
-                            NumberOfGuests = 1,
-                            RoomId = 1,
-                            Status = "bejelentkezett",
-                            TotalPrice = 30000.0
+                            CheckInDate = new DateTime(2026, 11, 6, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2026, 11, 9, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 10, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 4,
+                            NumberOfGuests = 3,
+                            RoomId = 5,
+                            Status = "kijelentkezett",
+                            TotalPrice = 60000.0
                         },
                         new
                         {
                             Id = 7,
-                            CheckInDate = new DateTime(2024, 6, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CheckOutDate = new DateTime(2024, 6, 29, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2024, 6, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            GuestId = 7,
-                            NumberOfGuests = 2,
-                            RoomId = 2,
-                            Status = "megerősített",
-                            TotalPrice = 40000.0
+                            CheckInDate = new DateTime(2026, 12, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2026, 12, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 11, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 5,
+                            NumberOfGuests = 3,
+                            RoomId = 5,
+                            Status = "bejelentkezett",
+                            TotalPrice = 200000.0
                         },
                         new
                         {
                             Id = 8,
-                            CheckInDate = new DateTime(2024, 7, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CheckOutDate = new DateTime(2024, 7, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2024, 6, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            GuestId = 8,
-                            NumberOfGuests = 2,
-                            RoomId = 3,
-                            Status = "megerősített",
+                            CheckInDate = new DateTime(2026, 12, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2026, 12, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 11, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 6,
+                            NumberOfGuests = 1,
+                            RoomId = 6,
+                            Status = "bejelentkezett",
                             TotalPrice = 70000.0
                         },
                         new
                         {
                             Id = 9,
-                            CheckInDate = new DateTime(2024, 7, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CheckOutDate = new DateTime(2024, 7, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2024, 6, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            GuestId = 1,
-                            NumberOfGuests = 1,
-                            RoomId = 4,
-                            Status = "függő",
-                            TotalPrice = 20000.0
+                            CheckInDate = new DateTime(2027, 1, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2027, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 7,
+                            NumberOfGuests = 2,
+                            RoomId = 2,
+                            Status = "megerősített",
+                            TotalPrice = 60000.0
                         },
                         new
                         {
                             Id = 10,
-                            CheckInDate = new DateTime(2024, 7, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CheckOutDate = new DateTime(2024, 7, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2024, 6, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            GuestId = 3,
+                            CheckInDate = new DateTime(2027, 2, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2027, 2, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 8,
                             NumberOfGuests = 2,
-                            RoomId = 5,
-                            Status = "függő",
-                            TotalPrice = 40000.0
+                            RoomId = 3,
+                            Status = "megerősített",
+                            TotalPrice = 140000.0
                         },
                         new
                         {
                             Id = 11,
-                            CheckInDate = new DateTime(2024, 7, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CheckOutDate = new DateTime(2024, 7, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2024, 6, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckInDate = new DateTime(2027, 3, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2027, 3, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 2,
+                            NumberOfGuests = 1,
+                            RoomId = 4,
+                            Status = "függő",
+                            TotalPrice = 30000.0
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CheckInDate = new DateTime(2027, 4, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2027, 4, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 12, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 3,
+                            NumberOfGuests = 2,
+                            RoomId = 7,
+                            Status = "függő",
+                            TotalPrice = 60000.0
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CheckInDate = new DateTime(2027, 1, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2027, 1, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 11, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             GuestId = 2,
                             NumberOfGuests = 1,
                             RoomId = 1,
@@ -200,15 +224,15 @@ namespace BookingWebAPi.Migrations
                         },
                         new
                         {
-                            Id = 12,
-                            CheckInDate = new DateTime(2024, 7, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CheckOutDate = new DateTime(2024, 7, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            CreatedAt = new DateTime(2024, 6, 19, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Id = 14,
+                            CheckInDate = new DateTime(2026, 11, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2026, 11, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2026, 10, 19, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             GuestId = 5,
-                            NumberOfGuests = 3,
+                            NumberOfGuests = 2,
                             RoomId = 2,
-                            Status = "megerősített",
-                            TotalPrice = 50000.0
+                            Status = "lemondott",
+                            TotalPrice = 75000.0
                         });
                 });
 
@@ -250,7 +274,7 @@ namespace BookingWebAPi.Migrations
                             Email = "john.doe@example.com",
                             Name = "John Doe",
                             PhoneNumber = "123-456-7890",
-                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            RegisteredAt = new DateTime(2026, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -258,7 +282,7 @@ namespace BookingWebAPi.Migrations
                             Email = "maria.garcia@example.com",
                             Name = "Maria Garcia",
                             PhoneNumber = "234-555-0142",
-                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            RegisteredAt = new DateTime(2026, 1, 22, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -266,7 +290,7 @@ namespace BookingWebAPi.Migrations
                             Email = "liam.oconnor@example.com",
                             Name = "Liam O'Connor",
                             PhoneNumber = "345-555-0178",
-                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            RegisteredAt = new DateTime(2026, 2, 3, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -274,7 +298,7 @@ namespace BookingWebAPi.Migrations
                             Email = "aisha.khan@example.com",
                             Name = "Aisha Khan",
                             PhoneNumber = "456-555-0113",
-                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            RegisteredAt = new DateTime(2026, 2, 18, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -282,7 +306,7 @@ namespace BookingWebAPi.Migrations
                             Email = "kenji.tanaka@example.com",
                             Name = "Kenji Tanaka",
                             PhoneNumber = "567-555-0196",
-                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            RegisteredAt = new DateTime(2026, 3, 5, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -290,7 +314,7 @@ namespace BookingWebAPi.Migrations
                             Email = "sofia.rossi@example.com",
                             Name = "Sofia Rossi",
                             PhoneNumber = "678-555-0127",
-                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            RegisteredAt = new DateTime(2026, 3, 30, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -298,7 +322,7 @@ namespace BookingWebAPi.Migrations
                             Email = "david.nowak@example.com",
                             Name = "David Nowak",
                             PhoneNumber = "789-555-0164",
-                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            RegisteredAt = new DateTime(2026, 4, 12, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
@@ -306,7 +330,7 @@ namespace BookingWebAPi.Migrations
                             Email = "emma.johansson@example.com",
                             Name = "Emma Johansson",
                             PhoneNumber = "890-555-0135",
-                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                            RegisteredAt = new DateTime(2026, 5, 2, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
                 });
 
@@ -336,6 +360,47 @@ namespace BookingWebAPi.Migrations
                     b.ToTable("Reviews", t =>
                         {
                             t.HasCheckConstraint("CK_Review_Rating", "[Rating] BETWEEN 1 AND 5");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            BookingId = 1,
+                            Comment = "Tiszta szoba, kedves személyzet.",
+                            CreatedAt = new DateTime(2026, 6, 6, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Rating = 4
+                        },
+                        new
+                        {
+                            Id = 2,
+                            BookingId = 2,
+                            Comment = "Nagyon jól éreztük magunkat.",
+                            CreatedAt = new DateTime(2026, 7, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Rating = 5
+                        },
+                        new
+                        {
+                            Id = 3,
+                            BookingId = 3,
+                            Comment = "A szoba rendben volt, de kicsit zajos.",
+                            CreatedAt = new DateTime(2026, 8, 9, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Rating = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            BookingId = 4,
+                            CreatedAt = new DateTime(2026, 9, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Rating = 5
+                        },
+                        new
+                        {
+                            Id = 5,
+                            BookingId = 5,
+                            Comment = "Kényelmes ágy, jó reggel.",
+                            CreatedAt = new DateTime(2026, 10, 24, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Rating = 4
                         });
                 });
 
@@ -405,6 +470,30 @@ namespace BookingWebAPi.Migrations
                             Floor = 1,
                             IsActive = true,
                             Number = 105,
+                            RoomTypeId = 3
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Floor = 2,
+                            IsActive = true,
+                            Number = 201,
+                            RoomTypeId = 1
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Floor = 2,
+                            IsActive = true,
+                            Number = 202,
+                            RoomTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Floor = 2,
+                            IsActive = false,
+                            Number = 203,
                             RoomTypeId = 3
                         });
                 });
