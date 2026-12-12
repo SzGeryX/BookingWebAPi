@@ -64,6 +64,152 @@ namespace BookingWebAPi.Migrations
 
                             t.HasCheckConstraint("CK_Booking_TotalPrice", "[TotalPrice] >= 0");
                         });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CheckInDate = new DateTime(2024, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2024, 6, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2024, 5, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 1,
+                            NumberOfGuests = 1,
+                            RoomId = 1,
+                            Status = "megerősített",
+                            TotalPrice = 40000.0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CheckInDate = new DateTime(2024, 6, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2024, 6, 6, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2024, 5, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 2,
+                            NumberOfGuests = 2,
+                            RoomId = 2,
+                            Status = "kijelentkezett",
+                            TotalPrice = 40000.0
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CheckInDate = new DateTime(2024, 6, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2024, 6, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2024, 5, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 3,
+                            NumberOfGuests = 1,
+                            RoomId = 3,
+                            Status = "kijelentkezett",
+                            TotalPrice = 30000.0
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CheckInDate = new DateTime(2024, 6, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2024, 6, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2024, 5, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 4,
+                            NumberOfGuests = 2,
+                            RoomId = 4,
+                            Status = "lemondott",
+                            TotalPrice = 20000.0
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CheckInDate = new DateTime(2024, 6, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2024, 6, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2024, 6, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 5,
+                            NumberOfGuests = 3,
+                            RoomId = 5,
+                            Status = "bejelentkezett",
+                            TotalPrice = 50000.0
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CheckInDate = new DateTime(2024, 6, 19, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2024, 6, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2024, 6, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 6,
+                            NumberOfGuests = 1,
+                            RoomId = 1,
+                            Status = "bejelentkezett",
+                            TotalPrice = 30000.0
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CheckInDate = new DateTime(2024, 6, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2024, 6, 29, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2024, 6, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 7,
+                            NumberOfGuests = 2,
+                            RoomId = 2,
+                            Status = "megerősített",
+                            TotalPrice = 40000.0
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CheckInDate = new DateTime(2024, 7, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2024, 7, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2024, 6, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 8,
+                            NumberOfGuests = 2,
+                            RoomId = 3,
+                            Status = "megerősített",
+                            TotalPrice = 70000.0
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CheckInDate = new DateTime(2024, 7, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2024, 7, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2024, 6, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 1,
+                            NumberOfGuests = 1,
+                            RoomId = 4,
+                            Status = "függő",
+                            TotalPrice = 20000.0
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CheckInDate = new DateTime(2024, 7, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2024, 7, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2024, 6, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 3,
+                            NumberOfGuests = 2,
+                            RoomId = 5,
+                            Status = "függő",
+                            TotalPrice = 40000.0
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CheckInDate = new DateTime(2024, 7, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2024, 7, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2024, 6, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 2,
+                            NumberOfGuests = 1,
+                            RoomId = 1,
+                            Status = "lemondott",
+                            TotalPrice = 30000.0
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CheckInDate = new DateTime(2024, 7, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CheckOutDate = new DateTime(2024, 7, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CreatedAt = new DateTime(2024, 6, 19, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            GuestId = 5,
+                            NumberOfGuests = 3,
+                            RoomId = 2,
+                            Status = "megerősített",
+                            TotalPrice = 50000.0
+                        });
                 });
 
             modelBuilder.Entity("BookingWebAPi.Model.Guest", b =>
@@ -95,6 +241,72 @@ namespace BookingWebAPi.Migrations
                     b.ToTable("Guests", t =>
                         {
                             t.HasCheckConstraint("CK_Guest_Name_Length", "length([Name]) <= 100");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Email = "john.doe@example.com",
+                            Name = "John Doe",
+                            PhoneNumber = "123-456-7890",
+                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Email = "maria.garcia@example.com",
+                            Name = "Maria Garcia",
+                            PhoneNumber = "234-555-0142",
+                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Email = "liam.oconnor@example.com",
+                            Name = "Liam O'Connor",
+                            PhoneNumber = "345-555-0178",
+                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Email = "aisha.khan@example.com",
+                            Name = "Aisha Khan",
+                            PhoneNumber = "456-555-0113",
+                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Email = "kenji.tanaka@example.com",
+                            Name = "Kenji Tanaka",
+                            PhoneNumber = "567-555-0196",
+                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Email = "sofia.rossi@example.com",
+                            Name = "Sofia Rossi",
+                            PhoneNumber = "678-555-0127",
+                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Email = "david.nowak@example.com",
+                            Name = "David Nowak",
+                            PhoneNumber = "789-555-0164",
+                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Email = "emma.johansson@example.com",
+                            Name = "Emma Johansson",
+                            PhoneNumber = "890-555-0135",
+                            RegisteredAt = new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
                 });
 
@@ -153,6 +365,48 @@ namespace BookingWebAPi.Migrations
                     b.HasIndex("RoomTypeId");
 
                     b.ToTable("Room");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Floor = 1,
+                            IsActive = true,
+                            Number = 101,
+                            RoomTypeId = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Floor = 1,
+                            IsActive = true,
+                            Number = 102,
+                            RoomTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Floor = 1,
+                            IsActive = true,
+                            Number = 103,
+                            RoomTypeId = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Floor = 1,
+                            IsActive = true,
+                            Number = 104,
+                            RoomTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Floor = 1,
+                            IsActive = true,
+                            Number = 105,
+                            RoomTypeId = 3
+                        });
                 });
 
             modelBuilder.Entity("BookingWebAPi.Model.RoomType", b =>
@@ -187,6 +441,29 @@ namespace BookingWebAPi.Migrations
                             t.HasCheckConstraint("CK_RoomType_Name_Length", "length([Name]) <= 50");
 
                             t.HasCheckConstraint("CK_RoomType_PricePerNight", "[PricePerNight] > 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Capacity = 1,
+                            Name = "Egyágyas szoba",
+                            PricePerNight = 10000.0
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Capacity = 2,
+                            Name = "Kétágyas szoba",
+                            PricePerNight = 15000.0
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Capacity = 3,
+                            Name = "Háromágyas szoba",
+                            PricePerNight = 20000.0
                         });
                 });
 
