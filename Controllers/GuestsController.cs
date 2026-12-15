@@ -1,9 +1,9 @@
-﻿using System.Linq.Expressions;
-using BookingWebAPi.Common;
-using BookingWebAPi.Data;
+﻿using BookingWebAPi.Data;
 using BookingWebAPi.DTOs;
 using BookingWebAPi.Model;
+using BookingWebAPi.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace BookingWebAPi.Controllers
@@ -12,74 +12,73 @@ namespace BookingWebAPi.Controllers
     [ApiController]
     public class GuestsController : ControllerBase
     {
-        private readonly BookingDbContext _context;
+        private const int SqliteUniqueConstraintError = 2067;
 
-        public GuestsController(BookingDbContext context)
+        private readonly BookingDbContext _context;
+        private readonly GuestService _guestService;
+
+        public GuestsController(BookingDbContext context, GuestService guestService)
         {
             _context = context;
+            _guestService = guestService;
         }
-
 
         [HttpGet]
         public async Task<ActionResult<PagedResultDto<GuestDto>>> GetGuests([FromQuery] GuestQueryDto query)
         {
-            IQueryable<Guest> guests = _context.Guests;
-
-            if (!string.IsNullOrWhiteSpace(query.Search))
-            {
-                guests = guests.Where(g => g.Name.Contains(query.Search) || g.Email.Contains(query.Search));
-            }
-
+            var guests = Filter(_context.Guests, query);
             var totalCount = await guests.CountAsync();
 
-            var pageOfGuests = await Sort(guests, query.SortBy, query.Descending)
+            var items = await Sort(guests, query.SortBy, query.Descending)
                 .Skip((query.Page - 1) * query.PageSize)
                 .Take(query.PageSize)
+                .Select(g => ToDto(g))
                 .ToListAsync();
 
             return new PagedResultDto<GuestDto>
             {
-                Items = pageOfGuests.Select(ToDto).ToList(),
+                Items = items,
                 TotalCount = totalCount,
                 Page = query.Page,
                 PageSize = query.PageSize
             };
         }
 
-
         [HttpGet("{id:int}")]
         public async Task<ActionResult<GuestDto>> GetGuest(int id)
         {
-            var guest = await _context.Guests.FindAsync(id);
+            var guest = await _context.Guests
+                .Where(g => g.Id == id)
+                .Select(g => ToDto(g))
+                .FirstOrDefaultAsync();
 
             if (guest == null)
             {
-                throw new NotFoundException($"Guest with id {id} was not found.");
+                return GuestNotFound(id);
             }
 
-            return ToDto(guest);
+            return guest;
         }
 
         [HttpPost]
         public async Task<ActionResult<GuestDto>> CreateGuest(GuestSaveDto dto)
         {
-            var email = dto.Email.Trim().ToLower();
+            var error = await _guestService.ValidateGuestAsync(dto);
 
-            if (await _context.Guests.AnyAsync(g => g.Email == email))
+            if (error != null)
             {
-                throw new ConflictException($"A guest with the email '{email}' already exists.");
+                return ValidationProblemResult(error);
             }
 
-            var guest = new Guest
-            {
-                Name = dto.Name.Trim(),
-                Email = email,
-                PhoneNumber = dto.PhoneNumber,
-                RegisteredAt = DateTime.Now
-            };
+            var guest = new Guest { RegisteredAt = DateTime.Now };
+            Apply(dto, guest);
 
             _context.Guests.Add(guest);
-            await _context.SaveChangesAsync();
+
+            if (!await TrySaveAsync())
+            {
+                return ValidationProblemResult(_guestService.EmailConflict(guest.Email));
+            }
 
             return CreatedAtAction(nameof(GetGuest), new { id = guest.Id }, ToDto(guest));
         }
@@ -91,21 +90,22 @@ namespace BookingWebAPi.Controllers
 
             if (guest == null)
             {
-                throw new NotFoundException($"Guest with id {id} was not found.");
+                return GuestNotFound(id);
             }
 
-            var email = dto.Email.Trim().ToLower();
+            var error = await _guestService.ValidateGuestAsync(dto, id);
 
-            if (await _context.Guests.AnyAsync(g => g.Email == email && g.Id != id))
+            if (error != null)
             {
-                throw new ConflictException($"A guest with the email '{email}' already exists.");
+                return ValidationProblemResult(error);
             }
 
-            guest.Name = dto.Name.Trim();
-            guest.Email = email;
-            guest.PhoneNumber = dto.PhoneNumber;
+            Apply(dto, guest);
 
-            await _context.SaveChangesAsync();
+            if (!await TrySaveAsync())
+            {
+                return ValidationProblemResult(_guestService.EmailConflict(guest.Email));
+            }
 
             return NoContent();
         }
@@ -117,12 +117,14 @@ namespace BookingWebAPi.Controllers
 
             if (guest == null)
             {
-                throw new NotFoundException($"Guest with id {id} was not found.");
+                return GuestNotFound(id);
             }
 
-            if (await _context.Bookings.AnyAsync(b => b.GuestId == id))
+            var error = await _guestService.ValidateDeleteAsync(id);
+
+            if (error != null)
             {
-                throw new ConflictException("This guest has bookings and cannot be deleted.");
+                return ValidationProblemResult(error);
             }
 
             _context.Guests.Remove(guest);
@@ -131,17 +133,48 @@ namespace BookingWebAPi.Controllers
             return NoContent();
         }
 
+        private async Task<bool> TrySaveAsync()
+        {
+            try
+            {
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteUniqueConstraintError })
+            {
+                return false;
+            }
+        }
+
+        private static IQueryable<Guest> Filter(IQueryable<Guest> guests, GuestQueryDto query)
+        {
+            if (!string.IsNullOrWhiteSpace(query.Search))
+            {
+                guests = guests.Where(g => g.Name.Contains(query.Search) || g.Email.Contains(query.Search));
+            }
+
+            return guests;
+        }
+
         private static IQueryable<Guest> Sort(IQueryable<Guest> guests, string sortBy, bool descending)
         {
-            Expression<Func<Guest, object>> key = sortBy.ToLowerInvariant() switch
-            {
-                "name" => g => g.Name,
-                "email" => g => g.Email,
-                "registered" => g => g.RegisteredAt,
-                _ => g => g.Id
-            };
+            IOrderedQueryable<Guest> ordered;
 
-            var ordered = descending ? guests.OrderByDescending(key) : guests.OrderBy(key);
+            switch (sortBy.ToLowerInvariant())
+            {
+                case "name":
+                    ordered = descending ? guests.OrderByDescending(g => g.Name) : guests.OrderBy(g => g.Name);
+                    break;
+                case "email":
+                    ordered = descending ? guests.OrderByDescending(g => g.Email) : guests.OrderBy(g => g.Email);
+                    break;
+                case "registered":
+                    ordered = descending ? guests.OrderByDescending(g => g.RegisteredAt) : guests.OrderBy(g => g.RegisteredAt);
+                    break;
+                default:
+                    ordered = descending ? guests.OrderByDescending(g => g.Id) : guests.OrderBy(g => g.Id);
+                    break;
+            }
 
             return ordered.ThenBy(g => g.Id);
         }
@@ -156,6 +189,23 @@ namespace BookingWebAPi.Controllers
                 PhoneNumber = guest.PhoneNumber,
                 RegisteredAt = guest.RegisteredAt
             };
+        }
+
+        private static void Apply(GuestSaveDto dto, Guest guest)
+        {
+            guest.Name = dto.Name.Trim();
+            guest.Email = dto.Email.Trim().ToLower();
+            guest.PhoneNumber = dto.PhoneNumber;
+        }
+
+        private ObjectResult GuestNotFound(int id)
+        {
+            return Problem(detail: $"Guest with id {id} was not found.", statusCode: StatusCodes.Status404NotFound);
+        }
+
+        private ObjectResult ValidationProblemResult(ValidationError error)
+        {
+            return Problem(detail: error.Message, statusCode: error.StatusCode);
         }
     }
 }
