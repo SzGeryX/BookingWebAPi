@@ -18,7 +18,7 @@ namespace BookingWebAPi.Model
         public int Capacity { get; set; }
 
         [Required(ErrorMessage = "Price per night is required")]
-        [Range(0, double.MaxValue, ErrorMessage = "Price per night must be a positive number")]
+        [Range(0, double.MaxValue, ErrorMessage = "Price per night must be a positive number", MaximumIsExclusive = true)]
         public double PricePerNight { get; set; }
 
         public string? Description { get; set; }

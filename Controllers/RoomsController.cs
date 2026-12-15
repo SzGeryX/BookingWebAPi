@@ -128,8 +128,8 @@ namespace BookingWebAPi.Controllers
                 var today = DateTime.Today;
                 var hasOpenBookings = await _context.Bookings.AnyAsync(b =>
                     b.RoomId == id &&
-                    b.Status != BookingStatus.Cancelled &&
-                    b.Status != BookingStatus.CheckedOut &&
+                    b.Status != Model.BookingStatus.Cancelled &&
+                    b.Status != Model.BookingStatus.CheckedOut &&
                     b.CheckOutDate > today);
 
                 if (hasOpenBookings)

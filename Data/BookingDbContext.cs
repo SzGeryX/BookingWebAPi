@@ -57,6 +57,7 @@ namespace BookingWebAPi.Data
 
             modelBuilder.Entity<Booking>(e =>
             {
+                e.Property(b => b.Status).HasConversion(s => s.ToText(), t => BookingStatusText.Parse(t));
                 e.ToTable(t => t.HasCheckConstraint("CK_Booking_CheckOutDate", "[CheckOutDate] > [CheckInDate]"));
                 e.ToTable(t => t.HasCheckConstraint("CK_Booking_NumberOfGuests", "[NumberOfGuests] >= 1"));
                 e.ToTable(t => t.HasCheckConstraint("CK_Booking_Status", "[Status] IN ('függő', 'megerősített', 'bejelentkezett', 'kijelentkezett', 'lemondott')"));
@@ -100,20 +101,20 @@ namespace BookingWebAPi.Data
             );
 
             modelBuilder.Entity<Booking>().HasData(
-                new Booking { Id = 1, GuestId = 1, RoomId = 1, CheckInDate = new DateTime(2026, 6, 1), CheckOutDate = new DateTime(2026, 6, 5), NumberOfGuests = 1, Status = "kijelentkezett", TotalPrice = 40000, CreatedAt = new DateTime(2026, 5, 20) },
-                new Booking { Id = 2, GuestId = 2, RoomId = 2, CheckInDate = new DateTime(2026, 7, 2), CheckOutDate = new DateTime(2026, 7, 6), NumberOfGuests = 2, Status = "kijelentkezett", TotalPrice = 60000, CreatedAt = new DateTime(2026, 6, 18) },
-                new Booking { Id = 3, GuestId = 3, RoomId = 3, CheckInDate = new DateTime(2026, 8, 5), CheckOutDate = new DateTime(2026, 8, 8), NumberOfGuests = 3, Status = "kijelentkezett", TotalPrice = 60000, CreatedAt = new DateTime(2026, 7, 25) },
-                new Booking { Id = 4, GuestId = 1, RoomId = 4, CheckInDate = new DateTime(2026, 9, 10), CheckOutDate = new DateTime(2026, 9, 12), NumberOfGuests = 2, Status = "kijelentkezett", TotalPrice = 30000, CreatedAt = new DateTime(2026, 8, 28) },
-                new Booking { Id = 5, GuestId = 1, RoomId = 7, CheckInDate = new DateTime(2026, 10, 18), CheckOutDate = new DateTime(2026, 10, 23), NumberOfGuests = 1, Status = "kijelentkezett", TotalPrice = 75000, CreatedAt = new DateTime(2026, 10, 1) },
-                new Booking { Id = 6, GuestId = 4, RoomId = 5, CheckInDate = new DateTime(2026, 11, 6), CheckOutDate = new DateTime(2026, 11, 9), NumberOfGuests = 3, Status = "kijelentkezett", TotalPrice = 60000, CreatedAt = new DateTime(2026, 10, 20) },
-                new Booking { Id = 7, GuestId = 5, RoomId = 5, CheckInDate = new DateTime(2026, 12, 10), CheckOutDate = new DateTime(2026, 12, 20), NumberOfGuests = 3, Status = "bejelentkezett", TotalPrice = 200000, CreatedAt = new DateTime(2026, 11, 15) },
-                new Booking { Id = 8, GuestId = 6, RoomId = 6, CheckInDate = new DateTime(2026, 12, 11), CheckOutDate = new DateTime(2026, 12, 18), NumberOfGuests = 1, Status = "bejelentkezett", TotalPrice = 70000, CreatedAt = new DateTime(2026, 11, 28) },
-                new Booking { Id = 9, GuestId = 7, RoomId = 2, CheckInDate = new DateTime(2027, 1, 8), CheckOutDate = new DateTime(2027, 1, 12), NumberOfGuests = 2, Status = "megerősített", TotalPrice = 60000, CreatedAt = new DateTime(2026, 12, 1) },
-                new Booking { Id = 10, GuestId = 8, RoomId = 3, CheckInDate = new DateTime(2027, 2, 1), CheckOutDate = new DateTime(2027, 2, 8), NumberOfGuests = 2, Status = "megerősített", TotalPrice = 140000, CreatedAt = new DateTime(2026, 12, 3) },
-                new Booking { Id = 11, GuestId = 2, RoomId = 4, CheckInDate = new DateTime(2027, 3, 5), CheckOutDate = new DateTime(2027, 3, 7), NumberOfGuests = 1, Status = "függő", TotalPrice = 30000, CreatedAt = new DateTime(2026, 12, 5) },
-                new Booking { Id = 12, GuestId = 3, RoomId = 7, CheckInDate = new DateTime(2027, 4, 10), CheckOutDate = new DateTime(2027, 4, 14), NumberOfGuests = 2, Status = "függő", TotalPrice = 60000, CreatedAt = new DateTime(2026, 12, 8) },
-                new Booking { Id = 13, GuestId = 2, RoomId = 1, CheckInDate = new DateTime(2027, 1, 15), CheckOutDate = new DateTime(2027, 1, 18), NumberOfGuests = 1, Status = "lemondott", TotalPrice = 30000, CreatedAt = new DateTime(2026, 11, 18) },
-                new Booking { Id = 14, GuestId = 5, RoomId = 2, CheckInDate = new DateTime(2026, 11, 20), CheckOutDate = new DateTime(2026, 11, 25), NumberOfGuests = 2, Status = "lemondott", TotalPrice = 75000, CreatedAt = new DateTime(2026, 10, 19) }
+                new Booking { Id = 1, GuestId = 1, RoomId = 1, CheckInDate = new DateTime(2026, 6, 1), CheckOutDate = new DateTime(2026, 6, 5), NumberOfGuests = 1, Status = BookingStatus.CheckedOut, TotalPrice = 40000, CreatedAt = new DateTime(2026, 5, 20) },
+                new Booking { Id = 2, GuestId = 2, RoomId = 2, CheckInDate = new DateTime(2026, 7, 2), CheckOutDate = new DateTime(2026, 7, 6), NumberOfGuests = 2, Status = BookingStatus.CheckedOut, TotalPrice = 60000, CreatedAt = new DateTime(2026, 6, 18) },
+                new Booking { Id = 3, GuestId = 3, RoomId = 3, CheckInDate = new DateTime(2026, 8, 5), CheckOutDate = new DateTime(2026, 8, 8), NumberOfGuests = 3, Status = BookingStatus.CheckedOut, TotalPrice = 60000, CreatedAt = new DateTime(2026, 7, 25) },
+                new Booking { Id = 4, GuestId = 1, RoomId = 4, CheckInDate = new DateTime(2026, 9, 10), CheckOutDate = new DateTime(2026, 9, 12), NumberOfGuests = 2, Status = BookingStatus.CheckedOut, TotalPrice = 30000, CreatedAt = new DateTime(2026, 8, 28) },
+                new Booking { Id = 5, GuestId = 1, RoomId = 7, CheckInDate = new DateTime(2026, 10, 18), CheckOutDate = new DateTime(2026, 10, 23), NumberOfGuests = 1, Status = BookingStatus.CheckedOut, TotalPrice = 75000, CreatedAt = new DateTime(2026, 10, 1) },
+                new Booking { Id = 6, GuestId = 4, RoomId = 5, CheckInDate = new DateTime(2026, 11, 6), CheckOutDate = new DateTime(2026, 11, 9), NumberOfGuests = 3, Status = BookingStatus.CheckedOut, TotalPrice = 60000, CreatedAt = new DateTime(2026, 10, 20) },
+                new Booking { Id = 7, GuestId = 5, RoomId = 5, CheckInDate = new DateTime(2026, 12, 10), CheckOutDate = new DateTime(2026, 12, 20), NumberOfGuests = 3, Status = BookingStatus.CheckedIn, TotalPrice = 200000, CreatedAt = new DateTime(2026, 11, 15) },
+                new Booking { Id = 8, GuestId = 6, RoomId = 6, CheckInDate = new DateTime(2026, 12, 11), CheckOutDate = new DateTime(2026, 12, 18), NumberOfGuests = 1, Status = BookingStatus.CheckedIn, TotalPrice = 70000, CreatedAt = new DateTime(2026, 11, 28) },
+                new Booking { Id = 9, GuestId = 7, RoomId = 2, CheckInDate = new DateTime(2027, 1, 8), CheckOutDate = new DateTime(2027, 1, 12), NumberOfGuests = 2, Status = BookingStatus.Confirmed, TotalPrice = 60000, CreatedAt = new DateTime(2026, 12, 1) },
+                new Booking { Id = 10, GuestId = 8, RoomId = 3, CheckInDate = new DateTime(2027, 2, 1), CheckOutDate = new DateTime(2027, 2, 8), NumberOfGuests = 2, Status = BookingStatus.Confirmed, TotalPrice = 140000, CreatedAt = new DateTime(2026, 12, 3) },
+                new Booking { Id = 11, GuestId = 2, RoomId = 4, CheckInDate = new DateTime(2027, 3, 5), CheckOutDate = new DateTime(2027, 3, 7), NumberOfGuests = 1, Status = BookingStatus.Pending, TotalPrice = 30000, CreatedAt = new DateTime(2026, 12, 5) },
+                new Booking { Id = 12, GuestId = 3, RoomId = 7, CheckInDate = new DateTime(2027, 4, 10), CheckOutDate = new DateTime(2027, 4, 14), NumberOfGuests = 2, Status = BookingStatus.Pending, TotalPrice = 60000, CreatedAt = new DateTime(2026, 12, 8) },
+                new Booking { Id = 13, GuestId = 2, RoomId = 1, CheckInDate = new DateTime(2027, 1, 15), CheckOutDate = new DateTime(2027, 1, 18), NumberOfGuests = 1, Status = BookingStatus.Cancelled, TotalPrice = 30000, CreatedAt = new DateTime(2026, 11, 18) },
+                new Booking { Id = 14, GuestId = 5, RoomId = 2, CheckInDate = new DateTime(2026, 11, 20), CheckOutDate = new DateTime(2026, 11, 25), NumberOfGuests = 2, Status = BookingStatus.Cancelled, TotalPrice = 75000, CreatedAt = new DateTime(2026, 10, 19) }
             );
 
             modelBuilder.Entity<Review>().HasData(

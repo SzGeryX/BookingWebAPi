@@ -23,8 +23,7 @@ namespace BookingWebAPi.Model
         public int NumberOfGuests { get; set; }
 
         [Required(ErrorMessage = "Status is required")]
-        [AllowedValues(["függő", "megerősített", "bejelentkezett", "kijelentkezett", "lemondott"])]
-        public string Status { get; set; }
+        public BookingStatus Status { get; set; }
 
         [Required(ErrorMessage = "Total price is required")]
         [Range(0, double.MaxValue, ErrorMessage = "Total price must be a positive number")]
