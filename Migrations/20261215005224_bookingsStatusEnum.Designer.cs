@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BookingWebAPi.Migrations
 {
     [DbContext(typeof(BookingDbContext))]
-    [Migration("20261215001505_bookingsStatusEnum")]
+    [Migration("20261215005224_bookingsStatusEnum")]
     partial class bookingsStatusEnum
     {
         /// <inheritdoc />
