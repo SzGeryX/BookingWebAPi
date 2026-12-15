@@ -1,7 +1,7 @@
-using System.Linq.Expressions;
 using BookingWebAPi.Data;
 using BookingWebAPi.DTOs;
 using BookingWebAPi.Model;
+using BookingWebAPi.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -15,10 +15,12 @@ namespace BookingWebAPi.Controllers
         private const int SqliteUniqueConstraintError = 2067;
 
         private readonly BookingDbContext _context;
+        private readonly RoomTypeService _roomTypeService;
 
-        public RoomTypesController(BookingDbContext context)
+        public RoomTypesController(BookingDbContext context, RoomTypeService roomTypeService)
         {
             _context = context;
+            _roomTypeService = roomTypeService;
         }
 
         // GET: api/RoomTypes
@@ -64,19 +66,21 @@ namespace BookingWebAPi.Controllers
         [HttpPost]
         public async Task<ActionResult<RoomTypeDto>> CreateRoomType(RoomTypeSaveDto dto)
         {
+            var error = await _roomTypeService.ValidateRoomTypeAsync(dto);
+
+            if (error != null)
+            {
+                return ValidationProblemResult(error);
+            }
+
             var roomType = new RoomType();
             Apply(dto, roomType);
-
-            if (await NameExistsAsync(roomType.Name))
-            {
-                return NameConflict(roomType.Name);
-            }
 
             _context.RoomTypes.Add(roomType);
 
             if (!await TrySaveAsync())
             {
-                return NameConflict(roomType.Name);
+                return ValidationProblemResult(_roomTypeService.NameConflict(roomType.Name));
             }
 
             return CreatedAtAction(nameof(GetRoomType), new { id = roomType.Id }, ToDto(roomType));
@@ -93,16 +97,18 @@ namespace BookingWebAPi.Controllers
                 return RoomTypeNotFound(id);
             }
 
-            Apply(dto, roomType);
+            var error = await _roomTypeService.ValidateRoomTypeAsync(dto, id);
 
-            if (await NameExistsAsync(roomType.Name, id))
+            if (error != null)
             {
-                return NameConflict(roomType.Name);
+                return ValidationProblemResult(error);
             }
+
+            Apply(dto, roomType);
 
             if (!await TrySaveAsync())
             {
-                return NameConflict(roomType.Name);
+                return ValidationProblemResult(_roomTypeService.NameConflict(roomType.Name));
             }
 
             return NoContent();
@@ -119,11 +125,11 @@ namespace BookingWebAPi.Controllers
                 return RoomTypeNotFound(id);
             }
 
-            if (await _context.RoomTypes.AnyAsync(r => r.Id == id && r.Rooms.Any()))
+            var error = await _roomTypeService.ValidateDeleteAsync(id);
+
+            if (error != null)
             {
-                return Problem(
-                    detail: "This room type still has rooms and cannot be deleted.",
-                    statusCode: StatusCodes.Status409Conflict);
+                return ValidationProblemResult(error);
             }
 
             _context.RoomTypes.Remove(roomType);
@@ -132,17 +138,38 @@ namespace BookingWebAPi.Controllers
             return NoContent();
         }
 
+        private async Task<bool> TrySaveAsync()
+        {
+            try
+            {
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteUniqueConstraintError })
+            {
+                return false;
+            }
+        }
+
         private static IQueryable<RoomType> Sort(IQueryable<RoomType> roomTypes, string sortBy, bool descending)
         {
-            Expression<Func<RoomType, object>> key = sortBy.ToLowerInvariant() switch
-            {
-                "name" => r => r.Name,
-                "capacity" => r => r.Capacity,
-                "price" => r => r.PricePerNight,
-                _ => r => r.Id
-            };
+            IOrderedQueryable<RoomType> ordered;
 
-            var ordered = descending ? roomTypes.OrderByDescending(key) : roomTypes.OrderBy(key);
+            switch (sortBy.ToLowerInvariant())
+            {
+                case "name":
+                    ordered = descending ? roomTypes.OrderByDescending(r => r.Name) : roomTypes.OrderBy(r => r.Name);
+                    break;
+                case "capacity":
+                    ordered = descending ? roomTypes.OrderByDescending(r => r.Capacity) : roomTypes.OrderBy(r => r.Capacity);
+                    break;
+                case "price":
+                    ordered = descending ? roomTypes.OrderByDescending(r => r.PricePerNight) : roomTypes.OrderBy(r => r.PricePerNight);
+                    break;
+                default:
+                    ordered = descending ? roomTypes.OrderByDescending(r => r.Id) : roomTypes.OrderBy(r => r.Id);
+                    break;
+            }
 
             return ordered.ThenBy(r => r.Id);
         }
@@ -167,32 +194,14 @@ namespace BookingWebAPi.Controllers
             roomType.Description = dto.Description;
         }
 
-        private Task<bool> NameExistsAsync(string name, int? excludedId = null)
-        {
-            return _context.RoomTypes.AnyAsync(r => r.Name == name && r.Id != excludedId);
-        }
-
-        private async Task<bool> TrySaveAsync()
-        {
-            try
-            {
-                await _context.SaveChangesAsync();
-                return true;
-            }
-            catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteUniqueConstraintError })
-            {
-                return false;
-            }
-        }
-
         private ObjectResult RoomTypeNotFound(int id)
         {
             return Problem(detail: $"Room type with id {id} was not found.", statusCode: StatusCodes.Status404NotFound);
         }
 
-        private ObjectResult NameConflict(string name)
+        private ObjectResult ValidationProblemResult(ValidationError error)
         {
-            return Problem(detail: $"A room type named '{name}' already exists.", statusCode: StatusCodes.Status409Conflict);
+            return Problem(detail: error.Message, statusCode: error.StatusCode);
         }
     }
 }
