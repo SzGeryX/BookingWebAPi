@@ -5,19 +5,10 @@ namespace BookingWebAPi.Model
     [JsonConverter(typeof(JsonStringEnumConverter<BookingStatus>))]
     public enum BookingStatus
     {
-        [JsonStringEnumMemberName("függő")]
         Pending,
- 
-        [JsonStringEnumMemberName("megerősített")]
         Confirmed,
- 
-        [JsonStringEnumMemberName("bejelentkezett")]
         CheckedIn,
- 
-        [JsonStringEnumMemberName("kijelentkezett")]
         CheckedOut,
- 
-        [JsonStringEnumMemberName("lemondott")]
         Cancelled
     }
  
