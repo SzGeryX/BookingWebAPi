@@ -1,9 +1,9 @@
-﻿using System.Linq.Expressions;
-using BookingWebAPi.Common;
-using BookingWebAPi.Data;
+﻿using BookingWebAPi.Data;
 using BookingWebAPi.DTOs;
 using BookingWebAPi.Model;
+using BookingWebAPi.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace BookingWebAPi.Controllers
@@ -12,44 +12,65 @@ namespace BookingWebAPi.Controllers
     [ApiController]
     public class RoomsController : ControllerBase
     {
-        private readonly BookingDbContext _context;
+        private const int SqliteUniqueConstraintError = 2067;
 
-        public RoomsController(BookingDbContext context)
+        private readonly BookingDbContext _context;
+        private readonly RoomService _roomService;
+
+        public RoomsController(BookingDbContext context, RoomService roomService)
         {
             _context = context;
+            _roomService = roomService;
         }
-
 
         [HttpGet]
         public async Task<ActionResult<PagedResultDto<RoomDto>>> GetRooms([FromQuery] RoomQueryDto query)
         {
-            IQueryable<Room> rooms = _context.Rooms.Include(r => r.RoomType);
-
-            if (query.RoomTypeId.HasValue)
-            {
-                rooms = rooms.Where(r => r.RoomTypeId == query.RoomTypeId.Value);
-            }
-
-            if (query.Floor.HasValue)
-            {
-                rooms = rooms.Where(r => r.Floor == query.Floor.Value);
-            }
-
-            if (query.IsActive.HasValue)
-            {
-                rooms = rooms.Where(r => r.IsActive == query.IsActive.Value);
-            }
-
+            var rooms = Filter(_context.Rooms, query);
             var totalCount = await rooms.CountAsync();
 
-            var pageOfRooms = await Sort(rooms, query.SortBy, query.Descending)
+            var items = await Sort(rooms, query.SortBy, query.Descending)
                 .Skip((query.Page - 1) * query.PageSize)
                 .Take(query.PageSize)
+                .Include(r => r.RoomType)
+                .Select(r => ToDto(r))
                 .ToListAsync();
 
             return new PagedResultDto<RoomDto>
             {
-                Items = pageOfRooms.Select(ToDto).ToList(),
+                Items = items,
+                TotalCount = totalCount,
+                Page = query.Page,
+                PageSize = query.PageSize
+            };
+        }
+
+        [HttpGet("available")]
+        public async Task<ActionResult<PagedResultDto<RoomDto>>> GetAvailableRooms([FromQuery] AvailableRoomQueryDto query)
+        {
+            var checkIn = query.CheckInDate!.Value.Date;
+            var checkOut = query.CheckOutDate!.Value.Date;
+
+            var rooms = _context.Rooms
+                .Where(r => r.IsActive)
+                .Where(r => r.RoomType.Capacity >= query.Guests)
+                .Where(r => !r.Bookings.Any(b =>
+                    b.Status != BookingStatus.Cancelled &&
+                    b.CheckInDate < checkOut &&
+                    b.CheckOutDate > checkIn));
+
+            var totalCount = await rooms.CountAsync();
+
+            var items = await Sort(rooms, query.SortBy, query.Descending)
+                .Skip((query.Page - 1) * query.PageSize)
+                .Take(query.PageSize)
+                .Include(r => r.RoomType)
+                .Select(r => ToDto(r))
+                .ToListAsync();
+
+            return new PagedResultDto<RoomDto>
+            {
+                Items = items,
                 TotalCount = totalCount,
                 Page = query.Page,
                 PageSize = query.PageSize
@@ -60,47 +81,42 @@ namespace BookingWebAPi.Controllers
         public async Task<ActionResult<RoomDto>> GetRoom(int id)
         {
             var room = await _context.Rooms
+                .Where(r => r.Id == id)
                 .Include(r => r.RoomType)
-                .FirstOrDefaultAsync(r => r.Id == id);
+                .Select(r => ToDto(r))
+                .FirstOrDefaultAsync();
 
             if (room == null)
             {
-                throw new NotFoundException($"Room with id {id} was not found.");
+                return RoomNotFound(id);
             }
 
-            return ToDto(room);
+            return room;
         }
-
 
         [HttpPost]
         public async Task<ActionResult<RoomDto>> CreateRoom(RoomSaveDto dto)
         {
-            if (!await _context.RoomTypes.AnyAsync(rt => rt.Id == dto.RoomTypeId))
+            var error = await _roomService.ValidateRoomAsync(dto);
+
+            if (error != null)
             {
-                throw new NotFoundException($"Room type with id {dto.RoomTypeId} was not found.");
+                return ValidationProblemResult(error);
             }
 
-            if (await _context.Rooms.AnyAsync(r => r.Number == dto.Number))
-            {
-                throw new ConflictException($"A room with the number {dto.Number} already exists.");
-            }
-
-            var room = new Room
-            {
-                Number = dto.Number,
-                Floor = dto.Floor,
-                RoomTypeId = dto.RoomTypeId,
-                IsActive = dto.IsActive
-            };
+            var room = new Room();
+            Apply(dto, room);
 
             _context.Rooms.Add(room);
-            await _context.SaveChangesAsync();
 
-            var created = await _context.Rooms
-                .Include(r => r.RoomType)
-                .FirstAsync(r => r.Id == room.Id);
+            if (!await TrySaveAsync())
+            {
+                return ValidationProblemResult(_roomService.NumberConflict(room.Number));
+            }
 
-            return CreatedAtAction(nameof(GetRoom), new { id = room.Id }, ToDto(created));
+            await _context.Entry(room).Reference(r => r.RoomType).LoadAsync();
+
+            return CreatedAtAction(nameof(GetRoom), new { id = room.Id }, ToDto(room));
         }
 
         [HttpPut("{id:int}")]
@@ -110,40 +126,23 @@ namespace BookingWebAPi.Controllers
 
             if (room == null)
             {
-                throw new NotFoundException($"Room with id {id} was not found.");
+                return RoomNotFound(id);
             }
 
-            if (!await _context.RoomTypes.AnyAsync(rt => rt.Id == dto.RoomTypeId))
+            var error = await _roomService.ValidateRoomAsync(dto, id)
+                ?? await _roomService.ValidateDeactivationAsync(room, dto);
+
+            if (error != null)
             {
-                throw new NotFoundException($"Room type with id {dto.RoomTypeId} was not found.");
+                return ValidationProblemResult(error);
             }
 
-            if (await _context.Rooms.AnyAsync(r => r.Number == dto.Number && r.Id != id))
+            Apply(dto, room);
+
+            if (!await TrySaveAsync())
             {
-                throw new ConflictException($"A room with the number {dto.Number} already exists.");
+                return ValidationProblemResult(_roomService.NumberConflict(room.Number));
             }
-
-            if (room.IsActive && !dto.IsActive)
-            {
-                var today = DateTime.Today;
-                var hasOpenBookings = await _context.Bookings.AnyAsync(b =>
-                    b.RoomId == id &&
-                    b.Status != Model.BookingStatus.Cancelled &&
-                    b.Status != Model.BookingStatus.CheckedOut &&
-                    b.CheckOutDate > today);
-
-                if (hasOpenBookings)
-                {
-                    throw new ConflictException("The room has upcoming or running bookings, so it cannot be deactivated.");
-                }
-            }
-
-            room.Number = dto.Number;
-            room.Floor = dto.Floor;
-            room.RoomTypeId = dto.RoomTypeId;
-            room.IsActive = dto.IsActive;
-
-            await _context.SaveChangesAsync();
 
             return NoContent();
         }
@@ -155,12 +154,14 @@ namespace BookingWebAPi.Controllers
 
             if (room == null)
             {
-                throw new NotFoundException($"Room with id {id} was not found.");
+                return RoomNotFound(id);
             }
 
-            if (await _context.Bookings.AnyAsync(b => b.RoomId == id))
+            var error = await _roomService.ValidateDeleteAsync(id);
+
+            if (error != null)
             {
-                throw new ConflictException("This room has bookings and cannot be deleted. Deactivate it instead.");
+                return ValidationProblemResult(error);
             }
 
             _context.Rooms.Remove(room);
@@ -169,17 +170,61 @@ namespace BookingWebAPi.Controllers
             return NoContent();
         }
 
+        private async Task<bool> TrySaveAsync()
+        {
+            try
+            {
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteUniqueConstraintError })
+            {
+                return false;
+            }
+        }
+
+        private static IQueryable<Room> Filter(IQueryable<Room> rooms, RoomQueryDto query)
+        {
+            if (query.RoomTypeId is int roomTypeId)
+            {
+                rooms = rooms.Where(r => r.RoomTypeId == roomTypeId);
+            }
+
+            if (query.Floor is int floor)
+            {
+                rooms = rooms.Where(r => r.Floor == floor);
+            }
+
+            if (query.IsActive is bool isActive)
+            {
+                rooms = rooms.Where(r => r.IsActive == isActive);
+            }
+
+            return rooms;
+        }
+
         private static IQueryable<Room> Sort(IQueryable<Room> rooms, string sortBy, bool descending)
         {
-            Expression<Func<Room, object>> key = sortBy.ToLowerInvariant() switch
-            {
-                "number" => r => r.Number,
-                "floor" => r => r.Floor,
-                "price" => r => r.RoomType.PricePerNight,
-                _ => r => r.Id
-            };
+            IOrderedQueryable<Room> ordered;
 
-            var ordered = descending ? rooms.OrderByDescending(key) : rooms.OrderBy(key);
+            switch (sortBy.ToLowerInvariant())
+            {
+                case "number":
+                    ordered = descending ? rooms.OrderByDescending(r => r.Number) : rooms.OrderBy(r => r.Number);
+                    break;
+                case "floor":
+                    ordered = descending ? rooms.OrderByDescending(r => r.Floor) : rooms.OrderBy(r => r.Floor);
+                    break;
+                case "capacity":
+                    ordered = descending ? rooms.OrderByDescending(r => r.RoomType.Capacity) : rooms.OrderBy(r => r.RoomType.Capacity);
+                    break;
+                case "price":
+                    ordered = descending ? rooms.OrderByDescending(r => r.RoomType.PricePerNight) : rooms.OrderBy(r => r.RoomType.PricePerNight);
+                    break;
+                default:
+                    ordered = descending ? rooms.OrderByDescending(r => r.Id) : rooms.OrderBy(r => r.Id);
+                    break;
+            }
 
             return ordered.ThenBy(r => r.Id);
         }
@@ -197,6 +242,24 @@ namespace BookingWebAPi.Controllers
                 PricePerNight = room.RoomType.PricePerNight,
                 IsActive = room.IsActive
             };
+        }
+
+        private static void Apply(RoomSaveDto dto, Room room)
+        {
+            room.Number = dto.Number;
+            room.Floor = dto.Floor;
+            room.RoomTypeId = dto.RoomTypeId;
+            room.IsActive = dto.IsActive;
+        }
+
+        private ObjectResult RoomNotFound(int id)
+        {
+            return Problem(detail: $"Room with id {id} was not found.", statusCode: StatusCodes.Status404NotFound);
+        }
+
+        private ObjectResult ValidationProblemResult(ValidationError error)
+        {
+            return Problem(detail: error.Message, statusCode: error.StatusCode);
         }
     }
 }

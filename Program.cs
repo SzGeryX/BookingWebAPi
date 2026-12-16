@@ -19,6 +19,7 @@ builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddScoped<RoomTypeService>();
 builder.Services.AddScoped<BookingService>();
 builder.Services.AddScoped<GuestService>();
+builder.Services.AddScoped<RoomService>();
 
 var app = builder.Build();
 
