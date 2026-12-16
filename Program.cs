@@ -1,6 +1,5 @@
 using BookingWebAPi.Data;
 using Microsoft.EntityFrameworkCore;
-using BookingWebAPi.Common;
 using BookingWebAPi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,7 +13,6 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<BookingDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("BookingDbConnection")));
 builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
 builder.Services.AddScoped<RoomTypeService>();
 builder.Services.AddScoped<BookingService>();
