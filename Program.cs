@@ -19,6 +19,7 @@ builder.Services.AddScoped<BookingService>();
 builder.Services.AddScoped<GuestService>();
 builder.Services.AddScoped<RoomService>();
 builder.Services.AddScoped<ReviewService>();
+builder.Services.AddScoped<ReportService>();
 
 var app = builder.Build();
 
