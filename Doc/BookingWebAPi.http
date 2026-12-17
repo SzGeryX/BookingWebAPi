@@ -1,0 +1,515 @@
+@host = https://localhost:7224
+
+
+### ================= ROOM TYPES =================
+
+### 200 - list room types, most expensive first
+GET {{host}}/api/RoomTypes?sortBy=price&descending=true
+
+### 404 - room type does not exist
+GET {{host}}/api/RoomTypes/999
+
+### 400 - invalid body (capacity out of range, empty name)
+POST {{host}}/api/RoomTypes
+Content-Type: application/json
+
+{
+  "name": "",
+  "capacity": 99,
+  "pricePerNight": 30000
+}
+
+### 201 - create room type
+# @name createRoomType
+POST {{host}}/api/RoomTypes
+Content-Type: application/json
+
+{
+  "name": "Apartman",
+  "capacity": 4,
+  "pricePerNight": 30000,
+  "description": "Two rooms and a kitchen"
+}
+
+### 409 - room type name already exists
+POST {{host}}/api/RoomTypes
+Content-Type: application/json
+
+{
+  "name": "Apartman",
+  "capacity": 4,
+  "pricePerNight": 30000
+}
+
+### 204 - update room type
+PUT {{host}}/api/RoomTypes/{{createRoomType.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Apartman",
+  "capacity": 5,
+  "pricePerNight": 32000,
+  "description": "Two rooms, kitchen and balcony"
+}
+
+### 409 - room type has rooms, cannot be deleted
+DELETE {{host}}/api/RoomTypes/1
+
+### 204 - delete room type without rooms
+DELETE {{host}}/api/RoomTypes/{{createRoomType.response.body.$.id}}
+
+### ================= GUESTS =================
+
+### 200 - list guests, search by name or email
+GET {{host}}/api/Guests?search=maria&sortBy=name
+
+### 200 - get guest
+GET {{host}}/api/Guests/1
+
+### 404 - guest does not exist
+GET {{host}}/api/Guests/999
+
+### 201 - create guest
+# @name createGuest
+POST {{host}}/api/Guests
+Content-Type: application/json
+
+{
+  "name": "Teszt Elek",
+  "email": "teszt.elek@example.com",
+  "phoneNumber": "30-123-4567"
+}
+
+### 409 - email already exists
+POST {{host}}/api/Guests
+Content-Type: application/json
+
+{
+  "name": "Masik Elek",
+  "email": "Teszt.Elek@example.com"
+}
+
+### 400 - invalid email
+POST {{host}}/api/Guests
+Content-Type: application/json
+
+{
+  "name": "Hibas Email",
+  "email": "this-is-not-an-email"
+}
+
+### 204 - update guest
+PUT {{host}}/api/Guests/{{createGuest.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Teszt Elek Modositva",
+  "email": "teszt.elek@example.com",
+  "phoneNumber": "30-765-4321"
+}
+
+### 409 - guest has bookings, cannot be deleted
+DELETE {{host}}/api/Guests/1
+
+### 204 - delete guest without bookings
+DELETE {{host}}/api/Guests/{{createGuest.response.body.$.id}}
+
+### ================= ROOMS =================
+
+### 200 - list active rooms, most expensive first
+GET {{host}}/api/Rooms?isActive=true&sortBy=price&descending=true&pageSize=3
+
+### 200 - rooms of one floor
+GET {{host}}/api/Rooms?floor=2
+
+### 404 - room does not exist
+GET {{host}}/api/Rooms/999
+
+### 200 - free rooms for 3 guests between 2026-12-12 and 2026-12-14
+GET {{host}}/api/Rooms/available?checkInDate=2026-12-12&checkOutDate=2026-12-14&guests=3
+
+### 400 - check-out is not after check-in
+GET {{host}}/api/Rooms/available?checkInDate=2030-01-05&checkOutDate=2030-01-01
+
+### 400 - missing dates
+GET {{host}}/api/Rooms/available
+
+### 201 - create room
+# @name createRoom
+POST {{host}}/api/Rooms
+Content-Type: application/json
+
+{
+  "number": 301,
+  "floor": 3,
+  "roomTypeId": 2,
+  "isActive": true
+}
+
+### 409 - room number already exists
+POST {{host}}/api/Rooms
+Content-Type: application/json
+
+{
+  "number": 301,
+  "floor": 3,
+  "roomTypeId": 2,
+  "isActive": true
+}
+
+### 400 - room type does not exist
+POST {{host}}/api/Rooms
+Content-Type: application/json
+
+{
+  "number": 302,
+  "floor": 3,
+  "roomTypeId": 99,
+  "isActive": true
+}
+
+### 204 - update room
+PUT {{host}}/api/Rooms/{{createRoom.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "number": 301,
+  "floor": 4,
+  "roomTypeId": 2,
+  "isActive": true
+}
+
+### 409 - room has upcoming bookings, cannot be deactivated
+PUT {{host}}/api/Rooms/3
+Content-Type: application/json
+
+{
+  "number": 103,
+  "floor": 1,
+  "roomTypeId": 3,
+  "isActive": false
+}
+
+### 409 - room has bookings, cannot be deleted
+DELETE {{host}}/api/Rooms/1
+
+### 204 - delete room without bookings
+DELETE {{host}}/api/Rooms/{{createRoom.response.body.$.id}}
+
+### ================= BOOKINGS: QUERIES =================
+
+### 200 - list bookings, newest check-in first, paged
+GET {{host}}/api/Bookings?sortBy=checkin&descending=true&page=1&pageSize=5
+
+### 200 - filter by status
+GET {{host}}/api/Bookings?status=Confirmed
+
+### 200 - filter by period and guest
+GET {{host}}/api/Bookings?from=2026-12-01&to=2026-12-31&guestId=5
+
+### 400 - unknown status
+GET {{host}}/api/Bookings?status=Nonsense
+
+### 200 - get booking
+GET {{host}}/api/Bookings/1
+
+### 404 - booking does not exist
+GET {{host}}/api/Bookings/999
+
+### ================= BOOKINGS: CREATE =================
+
+### 201 - create booking (3 nights x 15000 = 45000, status Pending)
+# @name createBooking
+POST {{host}}/api/Bookings
+Content-Type: application/json
+
+{
+  "guestId": 1,
+  "roomId": 2,
+  "checkInDate": "2030-05-01",
+  "checkOutDate": "2030-05-04",
+  "numberOfGuests": 2
+}
+
+### 409 - the room is already booked in this period
+POST {{host}}/api/Bookings
+Content-Type: application/json
+
+{
+  "guestId": 2,
+  "roomId": 2,
+  "checkInDate": "2030-05-03",
+  "checkOutDate": "2030-05-06",
+  "numberOfGuests": 2
+}
+
+### 201 - arrives on the check-out day of the previous booking, this is not an overlap
+POST {{host}}/api/Bookings
+Content-Type: application/json
+
+{
+  "guestId": 2,
+  "roomId": 2,
+  "checkInDate": "2030-05-04",
+  "checkOutDate": "2030-05-06",
+  "numberOfGuests": 2
+}
+
+### 400 - inactive room
+POST {{host}}/api/Bookings
+Content-Type: application/json
+
+{
+  "guestId": 1,
+  "roomId": 8,
+  "checkInDate": "2030-05-01",
+  "checkOutDate": "2030-05-04",
+  "numberOfGuests": 2
+}
+
+### 400 - more guests than the room capacity
+POST {{host}}/api/Bookings
+Content-Type: application/json
+
+{
+  "guestId": 1,
+  "roomId": 1,
+  "checkInDate": "2030-05-01",
+  "checkOutDate": "2030-05-04",
+  "numberOfGuests": 2
+}
+
+### 400 - check-in date in the past
+POST {{host}}/api/Bookings
+Content-Type: application/json
+
+{
+  "guestId": 1,
+  "roomId": 1,
+  "checkInDate": "2020-05-01",
+  "checkOutDate": "2020-05-04",
+  "numberOfGuests": 1
+}
+
+### 400 - check-out is not after check-in
+POST {{host}}/api/Bookings
+Content-Type: application/json
+
+{
+  "guestId": 1,
+  "roomId": 1,
+  "checkInDate": "2030-05-04",
+  "checkOutDate": "2030-05-01",
+  "numberOfGuests": 1
+}
+
+### 400 - guest does not exist
+POST {{host}}/api/Bookings
+Content-Type: application/json
+
+{
+  "guestId": 99,
+  "roomId": 1,
+  "checkInDate": "2030-05-01",
+  "checkOutDate": "2030-05-04",
+  "numberOfGuests": 1
+}
+
+### 400 - empty body
+POST {{host}}/api/Bookings
+Content-Type: application/json
+
+{}
+
+### ================= BOOKINGS: UPDATE =================
+
+### 204 - shorten the stay, the price is recalculated
+PUT {{host}}/api/Bookings/{{createBooking.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "guestId": 1,
+  "roomId": 2,
+  "checkInDate": "2030-05-01",
+  "checkOutDate": "2030-05-03",
+  "numberOfGuests": 2
+}
+
+### 200 - the price is now 2 x 15000 = 30000
+GET {{host}}/api/Bookings/{{createBooking.response.body.$.id}}
+
+### 409 - a checked out booking cannot be modified
+PUT {{host}}/api/Bookings/1
+Content-Type: application/json
+
+{
+  "guestId": 1,
+  "roomId": 1,
+  "checkInDate": "2030-06-01",
+  "checkOutDate": "2030-06-03",
+  "numberOfGuests": 1
+}
+
+### ================= BOOKINGS: STATUS CHANGES =================
+
+### 409 - pending cannot jump to checked out
+PATCH {{host}}/api/Bookings/{{createBooking.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "status": "CheckedOut"
+}
+
+### 400 - unknown status
+PATCH {{host}}/api/Bookings/{{createBooking.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "status": "Nonsense"
+}
+
+### 204 - confirm
+PATCH {{host}}/api/Bookings/{{createBooking.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "status": "Confirmed"
+}
+
+### 204 - check in
+PATCH {{host}}/api/Bookings/{{createBooking.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "status": "CheckedIn"
+}
+
+### 409 - cancelling is not possible after check-in
+PATCH {{host}}/api/Bookings/{{createBooking.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "status": "Cancelled"
+}
+
+### 204 - check out
+PATCH {{host}}/api/Bookings/{{createBooking.response.body.$.id}}/status
+Content-Type: application/json
+
+{
+  "status": "CheckedOut"
+}
+
+### 409 - a checked out booking cannot be cancelled
+PATCH {{host}}/api/Bookings/1/status
+Content-Type: application/json
+
+{
+  "status": "Cancelled"
+}
+
+### 404 - booking does not exist
+PATCH {{host}}/api/Bookings/999/status
+Content-Type: application/json
+
+{
+  "status": "Confirmed"
+}
+
+### ================= REVIEWS =================
+
+### 409 - only checked out bookings can be reviewed (booking 9 is confirmed)
+POST {{host}}/api/Reviews
+Content-Type: application/json
+
+{
+  "bookingId": 9,
+  "rating": 5,
+  "comment": "Too early"
+}
+
+### 400 - booking does not exist
+POST {{host}}/api/Reviews
+Content-Type: application/json
+
+{
+  "bookingId": 999,
+  "rating": 5
+}
+
+### 400 - rating out of range
+POST {{host}}/api/Reviews
+Content-Type: application/json
+
+{
+  "bookingId": {{createBooking.response.body.$.id}},
+  "rating": 9
+}
+
+### 201 - review the booking we just checked out
+# @name createReview
+POST {{host}}/api/Reviews
+Content-Type: application/json
+
+{
+  "bookingId": {{createBooking.response.body.$.id}},
+  "rating": 5,
+  "comment": "Very pleasant stay."
+}
+
+### 409 - the booking already has a review
+POST {{host}}/api/Reviews
+Content-Type: application/json
+
+{
+  "bookingId": {{createBooking.response.body.$.id}},
+  "rating": 4
+}
+
+### 200 - list reviews with at least 4 stars, best first
+GET {{host}}/api/Reviews?minRating=4&sortBy=rating&descending=true
+
+### 200 - get review
+GET {{host}}/api/Reviews/{{createReview.response.body.$.id}}
+
+### 404 - review does not exist
+GET {{host}}/api/Reviews/999
+
+### ================= BOOKINGS: CANCEL AND DELETE =================
+
+### 204 - cancel a pending booking before its check-in day
+PATCH {{host}}/api/Bookings/11/status
+Content-Type: application/json
+
+{
+  "status": "Cancelled"
+}
+
+### 409 - a checked in booking cannot be deleted
+DELETE {{host}}/api/Bookings/7
+
+### 204 - delete the cancelled booking
+DELETE {{host}}/api/Bookings/11
+
+### ================= REPORTS =================
+
+### 200 - occupancy per room type
+GET {{host}}/api/Reports/occupancy?from=2026-01-01&to=2027-01-01
+
+### 200 - revenue per month
+GET {{host}}/api/Reports/revenue?from=2026-01-01&to=2027-06-01
+
+### 200 - average rating per room
+GET {{host}}/api/Reports/room-ratings
+
+### 200 - guests with the most bookings
+GET {{host}}/api/Reports/top-guests?top=3
+
+### 400 - top out of range
+GET {{host}}/api/Reports/top-guests?top=0
+
+### 400 - to is not after from
+GET {{host}}/api/Reports/revenue?from=2027-01-01&to=2026-01-01
+
+### 400 - missing period
+GET {{host}}/api/Reports/occupancy
