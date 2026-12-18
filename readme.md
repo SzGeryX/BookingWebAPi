@@ -138,3 +138,4 @@ A listák lapozhatók és rendezhetők: `page`, `pageSize`, `sortBy`, `descendin
 - A kód egy részében megírásában a Claude segített, a kódot átnéztük, kipróbáltuk és igyekeztünk megérteni.
 - StackOverflow
 
+## [Önértékelés](/Doc/onertekeles.md)
