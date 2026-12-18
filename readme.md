@@ -2,10 +2,16 @@
 
 ## Indítás
 
-0. Függőségek: .NET 10 SDK, Visual Studio az ASP.NET csomaggal.
-1. Indítsuk el a `BookingWebAPi.slnx` fájlt a Visual Studioval.
-2. A Visual Studioban az `F5` megnyomásával, vagy cmd-ből a `dotnet run --launch-profile http` parancs futtatásával indítható el a project.
-4. A Swagger a `https://localhost:7224/swagger/index.html` url-en érhető el.
+- Függőségek: .NET 10 SDK, Visual Studio az ASP.NET csomaggal.
+- `git clone https://github.com/SzGeryX/BookingWebAPi`
+- Visual Studioval
+    1. Indítsuk el a `BookingWebAPi.slnx` fájlt a Visual Studioval.
+    2. Az `F5` billentzű megnyomásával indítható el a project.
+- cmd-ből
+    1. `cd BookingWebAPi`
+    2. `dotnet restore`
+    3. `dotnet run --launch-profile https`
+- A Swagger a `https://localhost:7224/swagger/index.html` url-en érhető el.
 
 ## Tesztelés
 
